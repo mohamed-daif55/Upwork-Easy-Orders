@@ -1,0 +1,12 @@
+package com.easy.order.entity;
+
+public enum AuditAction {
+    ORDER_CREATED,
+    ORDER_CANCELLED,
+    ORDER_STATUS_CHANGED,
+    PAYMENT_INITIATED,
+    PAYMENT_COMPLETED,
+    PAYMENT_FAILED,
+    PRODUCT_CREATED,
+    PRODUCT_UPDATED
+}
