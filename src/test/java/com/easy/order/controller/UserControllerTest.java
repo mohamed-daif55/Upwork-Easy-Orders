@@ -53,7 +53,7 @@ class UserControllerTest {
 
     @Test
     void register_shouldReturn201_whenRequestIsValid() throws Exception {
-        CreateUserRequest request = new CreateUserRequest("daif", "daif@example.com", "password123", Role.CUSTOMER);
+        CreateUserRequest request = new CreateUserRequest("daif", "daif@example.com", "password123");
         UserResponse response = new UserResponse(1L, "daif", "daif@example.com", Role.CUSTOMER, Instant.now(), Instant.now());
 
         when(userService.register(any(CreateUserRequest.class))).thenReturn(response);
@@ -69,13 +69,27 @@ class UserControllerTest {
 
     @Test
     void register_shouldReturn400_whenValidationFails() throws Exception {
-        CreateUserRequest request = new CreateUserRequest("", "not-an-email", "short", Role.CUSTOMER);
+        CreateUserRequest request = new CreateUserRequest("", "not-an-email", "short");
 
         mockMvc.perform(post("/api/v1/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors").isArray());
+    }
+
+    @Test
+    void register_shouldAlwaysCreateCustomer_evenIfRoleSentInJson() throws Exception {
+        UserResponse response = new UserResponse(2L, "daif", "customer@example.com", Role.CUSTOMER, Instant.now(), Instant.now());
+        when(userService.register(any(CreateUserRequest.class))).thenReturn(response);
+
+        mockMvc.perform(post("/api/v1/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"daif","email":"customer@example.com","password":"password123","role":"ADMIN"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value("CUSTOMER"));
     }
 
     @Test

@@ -20,3 +20,8 @@ app:
   jwt:
     secret: test-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm-ok
     expiration-ms: 3600000
+  admin:
+    bootstrap-enabled: true
+    email: admin@example.com
+    password: password123
+    name: Admin

@@ -2,10 +2,8 @@ package com.easy.order.integration;
 
 import com.easy.order.dto.request.CreateOrderRequest;
 import com.easy.order.dto.request.CreateProductRequest;
-import com.easy.order.dto.request.CreateUserRequest;
-import com.easy.order.dto.request.LoginRequest;
 import com.easy.order.dto.request.OrderItemRequest;
-import com.easy.order.entity.Role;
+import com.easy.order.repository.UserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.Test;
@@ -13,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -37,27 +36,20 @@ class OrderIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
-    private String register(String name, String email, Role role) throws Exception {
-        CreateUserRequest request = new CreateUserRequest(name, email, "password123", role);
-        mockMvc.perform(post("/api/v1/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated());
+    @Autowired
+    private UserRepository userRepository;
 
-        LoginRequest login = new LoginRequest(email, "password123");
-        MvcResult result = mockMvc.perform(post("/api/v1/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(login)))
-                .andExpect(status().isOk())
-                .andReturn();
-        return objectMapper.readTree(result.getResponse().getContentAsString()).get("token").asText();
-    }
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Test
     void placeOrder_reservesStock_thenCancel_releasesStock() throws Exception {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
-        String adminToken = register("Admin", "admin-" + suffix + "@example.com", Role.ADMIN);
-        String customerToken = register("Customer", "cust-" + suffix + "@example.com", Role.CUSTOMER);
+        String adminToken = IntegrationAuthSupport.loginAdmin(
+                mockMvc, objectMapper, userRepository, passwordEncoder,
+                "Admin", "admin-" + suffix + "@example.com");
+        String customerToken = IntegrationAuthSupport.registerCustomer(
+                mockMvc, objectMapper, "Customer", "cust-" + suffix + "@example.com");
 
         CreateProductRequest productRequest = new CreateProductRequest(
                 "Order Widget", "For order test", "SKU-ORD-" + suffix,
@@ -115,8 +107,11 @@ class OrderIntegrationTest {
     @Test
     void placeOrder_shouldReturn409_whenStockInsufficient() throws Exception {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
-        String adminToken = register("Admin", "admin2-" + suffix + "@example.com", Role.ADMIN);
-        String customerToken = register("Customer", "cust2-" + suffix + "@example.com", Role.CUSTOMER);
+        String adminToken = IntegrationAuthSupport.loginAdmin(
+                mockMvc, objectMapper, userRepository, passwordEncoder,
+                "Admin", "admin2-" + suffix + "@example.com");
+        String customerToken = IntegrationAuthSupport.registerCustomer(
+                mockMvc, objectMapper, "Customer", "cust2-" + suffix + "@example.com");
 
         CreateProductRequest productRequest = new CreateProductRequest(
                 "Scarce Widget", "Low stock", "SKU-LOW-" + suffix,

@@ -3,7 +3,6 @@ package com.easy.order.integration;
 import com.easy.order.dto.request.CreateUserRequest;
 import com.easy.order.dto.request.LoginRequest;
 import com.easy.order.dto.request.UpdateUserRequest;
-import com.easy.order.entity.Role;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -38,8 +37,7 @@ class UserIntegrationTest {
         CreateUserRequest registerRequest = new CreateUserRequest(
                 "Integration User",
                 "integration@example.com",
-                "password123",
-                Role.CUSTOMER
+                "password123"
         );
 
         MvcResult registerResult = mockMvc.perform(post("/api/v1/users")

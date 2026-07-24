@@ -34,7 +34,7 @@ public class UserController {
     }
 
     @PostMapping
-    @Operation(summary = "Register a new user")
+    @Operation(summary = "Register a new customer (role is always CUSTOMER)")
     public ResponseEntity<UserResponse> register(@Valid @RequestBody CreateUserRequest request) {
         UserResponse response = userService.register(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()

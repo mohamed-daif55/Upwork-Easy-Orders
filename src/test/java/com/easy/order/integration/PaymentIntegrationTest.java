@@ -3,11 +3,9 @@ package com.easy.order.integration;
 import com.easy.order.dto.request.CreateOrderRequest;
 import com.easy.order.dto.request.CreatePaymentRequest;
 import com.easy.order.dto.request.CreateProductRequest;
-import com.easy.order.dto.request.CreateUserRequest;
-import com.easy.order.dto.request.LoginRequest;
 import com.easy.order.dto.request.OrderItemRequest;
 import com.easy.order.entity.PaymentMethod;
-import com.easy.order.entity.Role;
+import com.easy.order.repository.UserRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -16,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -40,27 +39,20 @@ class PaymentIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
-    private String register(String name, String email, Role role) throws Exception {
-        CreateUserRequest request = new CreateUserRequest(name, email, "password123", role);
-        mockMvc.perform(post("/api/v1/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated());
+    @Autowired
+    private UserRepository userRepository;
 
-        LoginRequest login = new LoginRequest(email, "password123");
-        MvcResult result = mockMvc.perform(post("/api/v1/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(login)))
-                .andExpect(status().isOk())
-                .andReturn();
-        return objectMapper.readTree(result.getResponse().getContentAsString()).get("token").asText();
-    }
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Test
     void payOrder_shouldMarkPaidAndDeductInventory() throws Exception {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
-        String adminToken = register("Admin", "admin-pay-" + suffix + "@example.com", Role.ADMIN);
-        String customerToken = register("Customer", "cust-pay-" + suffix + "@example.com", Role.CUSTOMER);
+        String adminToken = IntegrationAuthSupport.loginAdmin(
+                mockMvc, objectMapper, userRepository, passwordEncoder,
+                "Admin", "admin-pay-" + suffix + "@example.com");
+        String customerToken = IntegrationAuthSupport.registerCustomer(
+                mockMvc, objectMapper, "Customer", "cust-pay-" + suffix + "@example.com");
 
         CreateProductRequest productRequest = new CreateProductRequest(
                 "Pay Widget", "For payment test", "SKU-PAY-" + suffix,
@@ -124,8 +116,11 @@ class PaymentIntegrationTest {
     @Test
     void payOrder_shouldBeIdempotent_withSameKey() throws Exception {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
-        String adminToken = register("Admin", "admin-idem-" + suffix + "@example.com", Role.ADMIN);
-        String customerToken = register("Customer", "cust-idem-" + suffix + "@example.com", Role.CUSTOMER);
+        String adminToken = IntegrationAuthSupport.loginAdmin(
+                mockMvc, objectMapper, userRepository, passwordEncoder,
+                "Admin", "admin-idem-" + suffix + "@example.com");
+        String customerToken = IntegrationAuthSupport.registerCustomer(
+                mockMvc, objectMapper, "Customer", "cust-idem-" + suffix + "@example.com");
 
         CreateProductRequest productRequest = new CreateProductRequest(
                 "Idem Widget", null, "SKU-IDEM-" + suffix, new BigDecimal("10.00"), null, 5
@@ -177,8 +172,11 @@ class PaymentIntegrationTest {
     @Test
     void payOrder_shouldFail_whenCardDeclined() throws Exception {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
-        String adminToken = register("Admin", "admin-fail-" + suffix + "@example.com", Role.ADMIN);
-        String customerToken = register("Customer", "cust-fail-" + suffix + "@example.com", Role.CUSTOMER);
+        String adminToken = IntegrationAuthSupport.loginAdmin(
+                mockMvc, objectMapper, userRepository, passwordEncoder,
+                "Admin", "admin-fail-" + suffix + "@example.com");
+        String customerToken = IntegrationAuthSupport.registerCustomer(
+                mockMvc, objectMapper, "Customer", "cust-fail-" + suffix + "@example.com");
 
         CreateProductRequest productRequest = new CreateProductRequest(
                 "Fail Widget", null, "SKU-FAIL-" + suffix, new BigDecimal("10.00"), null, 5

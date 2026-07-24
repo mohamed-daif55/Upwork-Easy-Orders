@@ -60,7 +60,7 @@ class UserServiceImplTest {
 
     @Test
     void register_shouldCreateUser_whenEmailIsUnique() {
-        CreateUserRequest request = new CreateUserRequest("Jane Doe", "jane@example.com", "password123", Role.CUSTOMER);
+        CreateUserRequest request = new CreateUserRequest("Jane Doe", "jane@example.com", "password123");
 
         when(userRepository.existsByEmail(request.email())).thenReturn(false);
         when(passwordEncoder.encode(request.password())).thenReturn("hashed-password");
@@ -81,7 +81,7 @@ class UserServiceImplTest {
 
     @Test
     void register_shouldThrow_whenEmailExists() {
-        CreateUserRequest request = new CreateUserRequest("Jane Doe", "daif@example.com", "password123", Role.CUSTOMER);
+        CreateUserRequest request = new CreateUserRequest("Jane Doe", "daif@example.com", "password123");
         when(userRepository.existsByEmail(request.email())).thenReturn(true);
 
         assertThatThrownBy(() -> userService.register(request))

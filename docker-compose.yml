@@ -1,0 +1,39 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: easy-orders-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: easy_orders
+    ports:
+      - "3306:3306"
+    volumes:
+      - easy_orders_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  app:
+    build: .
+    container_name: easy-orders-api
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:mysql://mysql:3306/easy_orders?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      JWT_SECRET: docker-dev-secret-change-me-at-least-256-bits-long-for-hs256
+      ADMIN_BOOTSTRAP_ENABLED: "true"
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: password123
+      ADMIN_NAME: Admin
+
+volumes:
+  easy_orders_mysql_data:

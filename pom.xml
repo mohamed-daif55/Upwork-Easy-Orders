@@ -11,20 +11,27 @@
 	<groupId>com.easy</groupId>
 	<artifactId>order</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
-	<url/>
+	<name>Easy Orders</name>
+	<description>Order management and fulfillment REST API with concurrent inventory, idempotent payments, audit logging, and SSE real-time updates</description>
+	<url>https://github.com/mohamed-daif55/Easy-Orders</url>
 	<licenses>
-		<license/>
+		<license>
+			<name>MIT License</name>
+			<url>https://opensource.org/licenses/MIT</url>
+		</license>
 	</licenses>
 	<developers>
-		<developer/>
+		<developer>
+			<id>mohamed-daif55</id>
+			<name>mohamed.daif</name>
+			<url>https://github.com/mohamed-daif55</url>
+		</developer>
 	</developers>
 	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
+		<connection>scm:git:https://github.com/mohamed-daif55/Easy-Orders.git</connection>
+		<developerConnection>scm:git:https://github.com/mohamed-daif55/Easy-Orders.git</developerConnection>
+		<tag>HEAD</tag>
+		<url>https://github.com/mohamed-daif55/Easy-Orders</url>
 	</scm>
 	<properties>
 		<java.version>17</java.version>

@@ -1,9 +1,7 @@
 package com.easy.order.integration;
 
 import com.easy.order.dto.request.CreateProductRequest;
-import com.easy.order.dto.request.CreateUserRequest;
-import com.easy.order.dto.request.LoginRequest;
-import com.easy.order.entity.Role;
+import com.easy.order.repository.UserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.Test;
@@ -11,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -35,28 +34,20 @@ class ProductIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @Test
     void admin_createProduct_list_getInventory() throws Exception {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
         String adminEmail = "admin-" + suffix + "@example.com";
 
-        CreateUserRequest adminRequest = new CreateUserRequest(
-                "Admin User", adminEmail, "password123", Role.ADMIN
-        );
-
-        mockMvc.perform(post("/api/v1/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(adminRequest)))
-                .andExpect(status().isCreated());
-
-        LoginRequest loginRequest = new LoginRequest(adminEmail, "password123");
-        MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginRequest)))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        String token = objectMapper.readTree(loginResult.getResponse().getContentAsString()).get("token").asText();
+        String token = IntegrationAuthSupport.loginAdmin(
+                mockMvc, objectMapper, userRepository, passwordEncoder,
+                "Admin User", adminEmail);
         assertThat(token).isNotBlank();
 
         CreateProductRequest productRequest = new CreateProductRequest(

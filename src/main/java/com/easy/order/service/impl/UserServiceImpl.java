@@ -39,7 +39,8 @@ public class UserServiceImpl implements UserService {
         user.setName(request.name());
         user.setEmail(request.email());
         user.setPasswordHash(passwordEncoder.encode(request.password()));
-        user.setRole(request.role() != null ? request.role() : Role.CUSTOMER);
+        // Public registration is always CUSTOMER; admins are seeded via AdminBootstrap.
+        user.setRole(Role.CUSTOMER);
 
         User saved = userRepository.save(user);
         return userMapper.toResponse(saved);

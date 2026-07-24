@@ -7,7 +7,6 @@ import com.easy.order.dto.response.InventoryResponse;
 import com.easy.order.dto.request.OrderItemRequest;
 import com.easy.order.dto.response.ProductResponse;
 import com.easy.order.exception.InsufficientStockException;
-import com.easy.order.entity.Role;
 import com.easy.order.service.InventoryService;
 import com.easy.order.service.OrderService;
 import com.easy.order.service.ProductService;
@@ -48,7 +47,7 @@ class OrderConcurrencyIntegrationTest {
     void concurrentOrders_shouldNotOversell() throws Exception {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
         String email = "race-" + suffix + "@example.com";
-        userService.register(new CreateUserRequest("Racer", email, "password123", Role.CUSTOMER));
+        userService.register(new CreateUserRequest("Racer", email, "password123"));
 
         int stock = 5;
         ProductResponse product = productService.create(new CreateProductRequest(
